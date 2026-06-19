@@ -192,7 +192,7 @@ function render(){
   wire();
 }
 
-const SCORE_LABEL = ()=> MODE==="conviction" ? "Conviction" : "WSF score";
+const SCORE_LABEL = ()=> MODE==="conviction" ? "Conviction" : "Paid replica";
 function tableHTML(){
   const rows=currentRows();
   document.getElementById; // noop
@@ -201,7 +201,7 @@ function tableHTML(){
     <th data-k="symbol">Ticker</th>
     <th class="hide-sm" data-k="sector">Sector</th>
     <th class="num" data-k="${MODE}">${SCORE_LABEL()}</th>
-    <th class="num hide-sm" data-k="${MODE==='conviction'?'wsf_score':'conviction'}">${MODE==='conviction'?'WSF':'Conv'}</th>
+    <th class="num hide-sm" data-k="${MODE==='conviction'?'wsf_score':'conviction'}">${MODE==='conviction'?'Paid':'Conv'}</th>
     <th class="num" data-k="upside">Upside</th>
     <th class="num hide-sm" data-k="mom_12_1">Mom 12-1</th>
     <th data-k="stage">Stage</th></tr>`;
@@ -265,7 +265,7 @@ function openDrawer(sym){
     </div>
 
     <div class="section">
-      <h3>WSF replica (40% upside · 35% stage · 25% buyback) = ${Math.round(r.wsf_score)}</h3>
+      <h3>Paid-site replica (40% upside · 35% stage · 25% buyback) = ${Math.round(r.wsf_score)}</h3>
       ${sleeve("Wall St upside", r.wsf_upside_score, .40)}
       ${sleeve("Stage analysis", r.wsf_stage_score, .35)}
       ${sleeve("Buyback yield", r.wsf_buyback_score, .25)}

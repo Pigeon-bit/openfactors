@@ -4,6 +4,17 @@
 
 A **free, transparent, open-source stock-ranking tool** — and an honest experiment. It rebuilds the kind of daily stock-ranking engine that paid sites charge ~$200/year for, using **only free public data** (Yahoo Finance + SEC EDGAR), then **backtests whether the method actually beats the market.**
 
+## See it in action
+
+![The dashboard: 11 lenses, every stock scored 0–100](assets/dashboard.png)
+*The dashboard: 11 lenses, every stock scored 0–100*
+
+![Per-stock breakdown: see exactly why it scored](assets/stock-breakdown.png)
+*Per-stock breakdown: see exactly why it scored*
+
+![Survivorship-bias-free backtest vs. the S&P 500](data/backtest.png)
+*Survivorship-bias-free backtest vs. the S&P 500*
+
 The short answer, stated up front because most tools in this space won't: **it doesn't reliably beat just buying an index fund.** And that honesty is the whole point.
 
 > ⚠️ **Not investment advice.** This is an educational, open-source research tool. It organizes public data into transparent scores. It does not predict prices, recommend trades, or know your financial situation. See the disclaimer at the bottom.

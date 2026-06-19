@@ -1,17 +1,28 @@
 # YouTube package
 
-Two ready-to-use thumbnails are in this folder: **thumbnail_1.png** (the "CAN IT BEAT THE S&P 500? — NO" hook) and **thumbnail_2.png** (the 12.9% vs 14.5% numbers). Thumbnail 1 usually gets more clicks; 2 is more "honest data." Pick one (or A/B test).
+You have modern AI-generated thumbnails in your **Higgsfield library** (download the ones you want), plus three backup designs in this folder (`thumbnail_1–3.png`).
+
+**Your A/B test:**
+- **Primary (A) — curiosity hook:** the open-loop *"DID IT BEAT THE MARKET?"* image (rising green chart, **no answer**). Pair it with a **question title** so the viewer has to click to find out.
+- **B test — contrarian answer:** the *"DID IT BEAT THE MARKET? → NO"* version. Pair it with a **how/why title**.
+
+Run A for ~a week, then switch to B in YouTube Studio and compare click-through. Same video, two hooks. (Rule: never let the title AND the thumbnail both answer the question — one asks, one intrigues.)
+
+**File prep (important):** a YouTube thumbnail should be **1280×720** and **under 2 MB**. Don't upscale to 4K — pointless for a thumbnail. If your downloaded file is over 2 MB, open it in **Preview → Tools → Adjust Size → 1280×720**, or **File → Export → JPEG** to shrink it.
 
 ---
 
-## Title options (pick one)
+## Title options
 
-1. I rebuilt a $200/year stock-picking site for free — does it beat the S&P 500?
-2. I cloned a paid "stock-ranking" site. Then I tested if it actually works.
-3. Can a $200/year stock picker beat a free index fund? I ran the backtest.
-4. The survivorship-bias trap that fools almost every stock backtest
+**Pair with the open-loop thumbnail (A) — keep it a question:**
+- Can a $200/year stock picker beat the S&P 500? I ran the real backtest.
+- I rebuilt a $200/year stock-picking site for free — does it beat the market?
 
-(1 and 3 are the strongest click-to-honesty balance.)
+**Pair with the "NO" thumbnail (B) — tease the how/why:**
+- I rebuilt a $200 stock picker — the backtest surprised me.
+- I cloned a paid "stock-ranking" site. Then I tested if it actually works.
+
+Lead with the first question title for launch (it matches your chosen open-loop thumbnail).
 
 ---
 
