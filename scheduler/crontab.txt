@@ -1,0 +1,9 @@
+# Cron alternative (Linux, or macOS if you prefer cron to launchd).
+# Install with:  crontab -e   then paste the line below (edit the path).
+# Runs weekdays at 17:30. Replace /ABSOLUTE/PATH/TO/wsf-rankings accordingly.
+
+30 17 * * 1-5 /ABSOLUTE/PATH/TO/wsf-rankings/scheduler/run_daily.sh
+
+# Tip: confirm the absolute path with `pwd` inside the project folder.
+# Tip: cron runs with a minimal PATH; run_daily.sh uses python3 from your venv
+#      if .venv exists, otherwise the system python3.

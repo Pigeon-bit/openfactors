@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>OpenFactors — local dashboard</title>
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#121722; --panel2:#1a2030; --line:#222a3a;
+    --txt:#e6eaf2; --muted:#8a94a7; --accent:#5b9dff; --accent2:#7c5cff;
+    --green:#34d399; --amber:#fbbf24; --red:#f87171; --blue:#60a5fa;
+    --radius:12px; --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:14px}
+  a{color:var(--accent)}
+  .wrap{max-width:1280px;margin:0 auto;padding:20px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand .logo{font-size:30px}
+  .brand h1{font-size:20px;margin:0;font-weight:800;letter-spacing:-.3px}
+  .brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+  .updated{color:var(--muted);font-size:12px;text-align:right}
+  .mode{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px;margin-top:6px}
+  .mode button{background:none;border:0;color:var(--muted);padding:6px 12px;border-radius:999px;cursor:pointer;font-size:12px;font-weight:600}
+  .mode button.on{background:var(--accent);color:#04101f}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+  .kpi .v{font-size:24px;font-weight:800}
+  .kpi .l{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px;margin-top:2px}
+  .pills{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+  .pill{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;
+        padding:7px 13px;cursor:pointer;font-size:12.5px;font-weight:600;white-space:nowrap}
+  .pill:hover{color:var(--txt);border-color:#33405a}
+  .pill.on{background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+  .lensblurb{color:var(--muted);font-size:12.5px;margin:0 0 12px;min-height:16px}
+  .toolbar{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+  .toolbar input{background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:9px 12px;width:240px;font-size:13px}
+  .count{color:var(--muted);font-size:12px;margin-left:auto}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;user-select:none;position:sticky;top:0;background:var(--panel2)}
+  th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono)}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:var(--panel2)}
+  .sym{font-weight:800}
+  .nm{color:var(--muted);font-size:12px}
+  .bar{position:relative;height:18px;background:#0e1320;border-radius:5px;overflow:hidden;min-width:120px}
+  .bar>span{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,#3b82f6,#7c5cff)}
+  .bar>b{position:absolute;right:6px;top:0;line-height:18px;font-size:11px;font-family:var(--mono);font-weight:700}
+  .badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid}
+  .s2{color:var(--green);border-color:#1f5a45;background:#0e2a20}
+  .s1{color:var(--blue);border-color:#234a72;background:#0d1f33}
+  .s3{color:var(--amber);border-color:#6b4f12;background:#2a2008}
+  .s4{color:var(--red);border-color:#6b2330;background:#2a0d12}
+  .s0{color:var(--muted);border-color:#333}
+  .pos{color:var(--green)} .neg{color:var(--red)}
+  /* drawer */
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.15s}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:-560px;width:540px;max-width:94vw;height:100%;background:var(--panel);
+          border-left:1px solid var(--line);transition:right .2s;overflow-y:auto;z-index:10;padding:20px}
+  .drawer.on{right:0}
+  .drawer h2{margin:0;font-size:22px}
+  .drawer .sub{color:var(--muted);font-size:13px;margin:2px 0 14px}
+  .close{position:absolute;top:14px;right:16px;cursor:pointer;color:var(--muted);font-size:22px;border:0;background:none}
+  .section{margin:16px 0}
+  .section h3{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:0 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+  .kv div{display:flex;justify-content:space-between;font-size:13px}
+  .kv span{color:var(--muted)}
+  .kv b{font-family:var(--mono);font-weight:600}
+  .sleeve{margin:7px 0}
+  .sleeve .top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px}
+  .sleeve .top span{color:var(--muted)}
+  .sleeve .top .w{font-size:10px;color:#5a667d}
+  .sbar{height:8px;background:#0e1320;border-radius:4px;overflow:hidden}
+  .sbar>span{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#7c5cff)}
+  .conv-big{font-size:40px;font-weight:800;line-height:1}
+  .pillrow{display:flex;gap:8px;align-items:baseline;margin-bottom:4px}
+  .note{color:var(--muted);font-size:11.5px;margin-top:18px;line-height:1.5}
+  .loader{padding:60px;text-align:center;color:var(--muted)}
+  .filebtn{display:inline-block;margin-top:10px;background:var(--accent);color:#04101f;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:700}
+  @media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">🏆</div>
+      <div>
+        <h1>OpenFactors</h1>
+        <p>A free, transparent rebuild of a paid stock-ranking site · yfinance + SEC EDGAR · not investment advice</p>
+      </div>
+    </div>
+    <div>
+      <div class="updated" id="updated"></div>
+      <div class="mode" id="mode">
+        <button data-mode="conviction" class="on">Conviction 2.0</button>
+        <button data-mode="wsf_score">Paid replica</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="app"><div class="loader" id="loader">Loading rankings…</div></div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer"></aside>
+
+<!-- Load generated data. stocks.js (window.STOCKS) lets this work by double-click. -->
+<script src="../data/stocks.js" onerror="window.__noJs=1"></script>
+<script>
+const FW_LABELS = {
+  revisions:"Estimate revisions", momentum:"Momentum (12-1)", quality:"Quality",
+  value:"Value", net_issuance:"Net buybacks", low_vol:"Low volatility",
+  positioning:"Insider / institutional", analyst_upside:"Analyst upside"
+};
+let DATA=null, MODE="conviction", LENS="all", SORT={key:"conviction",dir:-1}, SEARCH="";
+
+function fmtPct(x,signed=true){ if(x==null||isNaN(x))return "—"; const v=x*100; return (signed&&v>0?"+":"")+v.toFixed(1)+"%";}
+function fmtNum(x,d=2){ if(x==null||isNaN(x))return "—"; return Number(x).toFixed(d);}
+function fmtMoney(x){ if(x==null||isNaN(x))return "—"; const a=Math.abs(x);
+  if(a>=1e12)return "$"+(x/1e12).toFixed(2)+"T"; if(a>=1e9)return "$"+(x/1e9).toFixed(1)+"B";
+  if(a>=1e6)return "$"+(x/1e6).toFixed(0)+"M"; return "$"+x.toFixed(0);}
+function stageClass(s){return "s"+(s==null?0:s);}
+function pcls(x){return x>0?"pos":(x<0?"neg":"");}
+
+function load(){
+  if(window.STOCKS){ DATA=window.STOCKS; return render(); }
+  fetch("../data/stocks.json").then(r=>r.json()).then(d=>{DATA=d;render();})
+    .catch(()=>{ document.getElementById("loader").innerHTML =
+      "Couldn't auto-load <code>data/stocks.json</code> (browsers block local file reads).<br>"+
+      "Either run <code>python -m http.server</code> from the project root, or load the file:"+
+      "<br><label class='filebtn'>Choose stocks.json<input type='file' id='fp' accept='.json' hidden></label>";
+      const fp=document.getElementById("fp");
+      if(fp) fp.onchange=e=>{const fr=new FileReader();fr.onload=()=>{DATA=JSON.parse(fr.result);render();};fr.readAsText(e.target.files[0]);};
+    });
+}
+
+function bySym(){ const m={}; (DATA.results||[]).forEach(r=>m[r.symbol]=r); return m; }
+
+function currentRows(){
+  const idx=bySym();
+  let rows;
+  if(LENS==="all"){ rows=(DATA.results||[]).slice(); }
+  else { rows=(DATA.lenses[LENS].rows||[]).map(r=>idx[r.symbol]).filter(Boolean); }
+  if(SEARCH){ const q=SEARCH.toLowerCase();
+    rows=rows.filter(r=>(r.symbol||"").toLowerCase().includes(q)||(r.name||"").toLowerCase().includes(q)); }
+  const k=SORT.key, d=SORT.dir;
+  rows.sort((a,b)=>{ let x=a[k],y=b[k];
+    if(x==null||isNaN(x))x=-1e18; if(y==null||isNaN(y))y=-1e18;
+    if(typeof x==="string")return d*x.localeCompare(y);
+    return d*(x-y); });
+  return rows;
+}
+
+function render(){
+  document.getElementById("updated").textContent =
+    "Updated "+ (DATA.screened_at? new Date(DATA.screened_at).toLocaleString():"—") +
+    " · "+ (DATA.meta?.stocks_ranked||0) +" stocks";
+  const m=DATA.meta||{};
+  const lenses=DATA.lenses||{};
+  const pills = `<div class="pills">
+    <div class="pill ${LENS==='all'?'on':''}" data-lens="all">★ All Ranked</div>`+
+    Object.entries(lenses).map(([k,v])=>`<div class="pill ${LENS===k?'on':''}" data-lens="${k}">${v.emoji} ${v.name}</div>`).join("")+
+    `</div>`;
+  const blurb = LENS==="all"
+    ? "Full universe ranked by your selected score. Click any row for the factor breakdown."
+    : (lenses[LENS]?.blurb||"");
+
+  const app=document.getElementById("app");
+  app.innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><div class="v">${m.stocks_ranked||0}</div><div class="l">Stocks ranked</div></div>
+      <div class="kpi"><div class="v" style="color:var(--green)">${m.advancing_stage2||0}</div><div class="l">Advancing (Stage 2)</div></div>
+      <div class="kpi"><div class="v" style="color:var(--red)">${m.declining_stage4||0}</div><div class="l">Declining (Stage 4)</div></div>
+      <div class="kpi"><div class="v">${fmtPct(m.avg_upside)}</div><div class="l">Avg analyst upside</div></div>
+    </div>
+    ${pills}
+    <p class="lensblurb">${blurb}</p>
+    <div class="toolbar">
+      <input id="search" placeholder="Search ticker or name…" value="${SEARCH}">
+      <span class="count" id="count"></span>
+    </div>
+    <div style="overflow:auto;max-height:70vh">${tableHTML()}</div>
+    <p class="note">Conviction 2.0 weights — ${Object.entries(DATA.factor_weights||{}).map(([k,w])=>`${FW_LABELS[k]||k} ${Math.round(w*100)}%`).join(" · ")}.
+    Built from free public data; figures are model estimates, not investment advice.</p>`;
+
+  wire();
+}
+
+const SCORE_LABEL = ()=> MODE==="conviction" ? "Conviction" : "WSF score";
+function tableHTML(){
+  const rows=currentRows();
+  document.getElementById; // noop
+  const head=`<tr>
+    <th class="num" data-k="${MODE==='conviction'?'rank':'wsf_rank'}">#</th>
+    <th data-k="symbol">Ticker</th>
+    <th class="hide-sm" data-k="sector">Sector</th>
+    <th class="num" data-k="${MODE}">${SCORE_LABEL()}</th>
+    <th class="num hide-sm" data-k="${MODE==='conviction'?'wsf_score':'conviction'}">${MODE==='conviction'?'WSF':'Conv'}</th>
+    <th class="num" data-k="upside">Upside</th>
+    <th class="num hide-sm" data-k="mom_12_1">Mom 12-1</th>
+    <th data-k="stage">Stage</th></tr>`;
+  const body=rows.map((r,i)=>{
+    const score=r[MODE]||0;
+    return `<tr data-sym="${r.symbol}">
+      <td class="num">${i+1}</td>
+      <td><span class="sym">${r.symbol}</span><div class="nm hide-sm">${r.name||""}</div></td>
+      <td class="hide-sm nm">${r.sector||"—"}</td>
+      <td class="num"><div class="bar"><span style="width:${score}%"></span><b>${Math.round(score)}</b></div></td>
+      <td class="num hide-sm">${Math.round(r[MODE==='conviction'?'wsf_score':'conviction']||0)}</td>
+      <td class="num ${pcls(r.upside)}">${fmtPct(r.upside)}</td>
+      <td class="num hide-sm ${pcls(r.mom_12_1)}">${fmtPct(r.mom_12_1)}</td>
+      <td><span class="badge ${stageClass(r.stage)}">${r.stage_label||"—"}</span></td>
+    </tr>`;}).join("");
+  setTimeout(()=>{const c=document.getElementById("count"); if(c)c.textContent=rows.length+" names";},0);
+  return `<table><thead>${head}</thead><tbody>${body}</tbody></table>`;
+}
+
+function wire(){
+  document.querySelectorAll(".pill").forEach(p=>p.onclick=()=>{LENS=p.dataset.lens;render();});
+  document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{
+    const k=th.dataset.k; SORT.dir = (SORT.key===k? -SORT.dir : -1); SORT.key=k;
+    refreshTable();
+  });
+  document.querySelectorAll("tbody tr").forEach(tr=>tr.onclick=()=>openDrawer(tr.dataset.sym));
+  const s=document.getElementById("search");
+  if(s) s.oninput=e=>{SEARCH=e.target.value; refreshTable(); document.getElementById("search").focus();};
+}
+function refreshTable(){
+  const holder=document.querySelector("#app .toolbar").nextElementSibling;
+  holder.innerHTML=tableHTML();
+  document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{
+    const k=th.dataset.k; SORT.dir=(SORT.key===k?-SORT.dir:-1); SORT.key=k; refreshTable();});
+  document.querySelectorAll("tbody tr").forEach(tr=>tr.onclick=()=>openDrawer(tr.dataset.sym));
+}
+
+function sleeve(label,score,weight){
+  return `<div class="sleeve"><div class="top"><span>${label} <span class="w">${weight!=null?Math.round(weight*100)+'%':''}</span></span><b>${score==null?'—':Math.round(score)}</b></div>
+    <div class="sbar"><span style="width:${score||0}%"></span></div></div>`;
+}
+function openDrawer(sym){
+  const r=bySym()[sym]; if(!r)return;
+  const fw=DATA.factor_weights||{};
+  const d=document.getElementById("drawer");
+  d.innerHTML=`
+    <button class="close" onclick="closeDrawer()">×</button>
+    <h2>${r.symbol} <span class="badge ${stageClass(r.stage)}">${r.stage_label||""}</span></h2>
+    <div class="sub">${r.name||""} · ${r.sector||""} · ${fmtMoney(r.mktcap)} · $${fmtNum(r.price)}</div>
+
+    <div class="section">
+      <div class="pillrow"><div class="conv-big">${Math.round(r.conviction)}</div><div style="color:var(--muted)">/100 Conviction 2.0 · rank #${r.rank}</div></div>
+      ${sleeve(FW_LABELS.revisions, r.revisions_score, fw.revisions)}
+      ${sleeve(FW_LABELS.momentum, r.momentum_score, fw.momentum)}
+      ${sleeve(FW_LABELS.quality, r.quality_score, fw.quality)}
+      ${sleeve(FW_LABELS.value, r.value_score, fw.value)}
+      ${sleeve(FW_LABELS.net_issuance, r.net_issuance_score, fw.net_issuance)}
+      ${sleeve(FW_LABELS.low_vol, r.low_vol_score, fw.low_vol)}
+      ${sleeve(FW_LABELS.positioning, r.positioning_score, fw.positioning)}
+      ${sleeve(FW_LABELS.analyst_upside, r.analyst_upside_score, fw.analyst_upside)}
+    </div>
+
+    <div class="section">
+      <h3>WSF replica (40% upside · 35% stage · 25% buyback) = ${Math.round(r.wsf_score)}</h3>
+      ${sleeve("Wall St upside", r.wsf_upside_score, .40)}
+      ${sleeve("Stage analysis", r.wsf_stage_score, .35)}
+      ${sleeve("Buyback yield", r.wsf_buyback_score, .25)}
+    </div>
+
+    <div class="section"><h3>Analyst</h3><div class="kv">
+      <div><span>Mean target</span><b>$${fmtNum(r.target)}</b></div>
+      <div><span>Upside</span><b class="${pcls(r.upside)}">${fmtPct(r.upside)}</b></div>
+      <div><span>High / Low</span><b>$${fmtNum(r.target_high)} / $${fmtNum(r.target_low)}</b></div>
+      <div><span># Analysts</span><b>${r.num_analysts??"—"}</b></div>
+      <div><span>Net 30d revisions</span><b>${fmtNum(r.rev_net_30d,2)}</b></div>
+      <div><span>EPS drift (90d)</span><b>${fmtPct(r.eps_drift)}</b></div>
+    </div></div>
+
+    <div class="section"><h3>Valuation</h3><div class="kv">
+      <div><span>P/E</span><b>${fmtNum(r.pe,1)}</b></div>
+      <div><span>P/S</span><b>${fmtNum(r.ps,1)}</b></div>
+      <div><span>EV/EBITDA</span><b>${fmtNum(r.ev_ebitda,1)}</b></div>
+      <div><span>P/OCF</span><b>${fmtNum(r.p_ocf,1)}</b></div>
+      <div><span>Earnings yield</span><b>${fmtPct(r.earnings_yield,false)}</b></div>
+      <div><span>FCF yield</span><b>${fmtPct(r.fcf_yield,false)}</b></div>
+    </div></div>
+
+    <div class="section"><h3>Quality &amp; capital return</h3><div class="kv">
+      <div><span>Piotroski F</span><b>${fmtNum(r.piotroski,1)}/9</b></div>
+      <div><span>Gross profit/assets</span><b>${fmtPct(r.gross_profitability,false)}</b></div>
+      <div><span>Net buyback yield</span><b class="${pcls(r.buyback_yield_net)}">${fmtPct(r.buyback_yield_net,false)}</b></div>
+      <div><span>Net issuance (1y)</span><b class="${pcls(-r.net_issuance)}">${fmtPct(r.net_issuance)}</b></div>
+      <div><span>Dividend yield</span><b>${fmtPct(r.div_yield,false)}</b></div>
+      <div><span>Div growth yrs</span><b>${r.div_growth_years??"—"}</b></div>
+    </div></div>
+
+    <div class="section"><h3>Technicals</h3><div class="kv">
+      <div><span>Stage</span><b>${r.stage_label} (${r.stage_length_weeks}w)</b></div>
+      <div><span>Mansfield RS</span><b class="${pcls(r.mrs)}">${fmtNum(r.mrs,1)}</b></div>
+      <div><span>Momentum 12-1</span><b class="${pcls(r.mom_12_1)}">${fmtPct(r.mom_12_1)}</b></div>
+      <div><span>6-month return</span><b class="${pcls(r.ret_6m)}">${fmtPct(r.ret_6m)}</b></div>
+      <div><span>YTD return</span><b class="${pcls(r.ytd_return)}">${fmtPct(r.ytd_return)}</b></div>
+      <div><span>Realized vol</span><b>${fmtPct(r.realized_vol,false)}</b></div>
+      <div><span>Max drawdown 6m</span><b class="neg">${fmtPct(r.max_dd_6m)}</b></div>
+      <div><span>From 52w high</span><b>${fmtPct(r.dist_from_high)}</b></div>
+    </div></div>`;
+  d.classList.add("on"); document.getElementById("scrim").classList.add("on");
+}
+function closeDrawer(){document.getElementById("drawer").classList.remove("on");document.getElementById("scrim").classList.remove("on");}
+document.getElementById("scrim").onclick=closeDrawer;
+document.querySelectorAll("#mode button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#mode button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); MODE=b.dataset.mode; SORT={key:MODE,dir:-1}; render();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer();});
+load();
+</script>
+</body>
+</html>

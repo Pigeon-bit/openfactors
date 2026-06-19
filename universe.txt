@@ -1,0 +1,13 @@
+# Custom universe (used only when WSF_UNIVERSE=custom).
+# One ticker per line. Use Yahoo-style symbols (BRK-B, not BRK.B).
+# Lines starting with # are ignored.
+AAPL
+MSFT
+NVDA
+GOOGL
+AMZN
+META
+BRK-B
+JPM
+LLY
+COST

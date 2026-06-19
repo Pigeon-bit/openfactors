@@ -1,0 +1,18 @@
+# Core pipeline dependencies (all free, no API keys).
+yfinance>=0.2.40        # prices, analyst targets, estimates, statements, insider
+edgartools>=3.0         # SEC 13F / Form 4 parsing (optional 13F signal)
+pandas>=2.0
+numpy>=1.24
+requests>=2.31
+
+# Needed by pandas.read_html to pull the S&P 500 list from Wikipedia.
+lxml>=4.9
+html5lib>=1.1
+beautifulsoup4>=4.12
+
+# Needed by run_backtest.py to render the equity-curve chart in backtest.html.
+matplotlib>=3.5
+
+# Optional but recommended: gentler Yahoo rate-limiting + on-disk HTTP cache.
+# requests-cache>=1.1
+# requests-ratelimiter>=0.4

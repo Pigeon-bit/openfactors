@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+.cache/
+logs/
+.DS_Store
+# keep generated demo data so the viewer works out of the box:
+# data/  (intentionally committed)
